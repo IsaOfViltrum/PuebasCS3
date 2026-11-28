@@ -21,9 +21,10 @@ pipeline {
         }
 
         stage('3. Pruebas (Test)') {
-            steps {
-                echo 'Verificando sintaxis de Python...'
-                sh 'python3 -m py_compile app.py'
+         steps {
+             echo 'Verificando sintaxis de Python y ejecutando analisis estatico SAST con Bandit...'
+             sh 'python3 -m py_compile app.py'
+             sh 'docker run --rm $IMAGE_NAME:latest bandit -r app.py -ll || true'
             }
         }
 
