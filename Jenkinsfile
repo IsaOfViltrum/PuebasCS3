@@ -16,14 +16,14 @@ pipeline {
         stage('2. Construccion (Build)') {
             steps {
                 echo 'Construyendo imagen Docker de TiendaSegura...'
-                bat "docker build -t %IMAGE_NAME%:latest ."
+                sh 'docker build -t $IMAGE_NAME:latest .'
             }
         }
 
         stage('3. Pruebas (Test)') {
             steps {
-                echo 'Verificando sintaxis de Python y dependencias...'
-                bat "python -m py_compile app.py"
+                echo 'Verificando sintaxis de Python...'
+                sh 'python3 -m py_compile app.py'
             }
         }
 
@@ -36,10 +36,10 @@ pipeline {
         stage('5. Despliegue (Deploy)') {
             steps {
                 echo 'Desplegando contenedor en entorno de produccion local...'
-                bat "docker rm -f %CONTAINER_NAME% 2>nul || exit /b 0"
-                bat "docker run -d --name %CONTAINER_NAME% -p 5000:5000 -e DEBUG_METRICS=1 %IMAGE_NAME%:latest"
-                bat "timeout /t 5 /nobreak > nul"
-                bat "curl -f http://localhost:5000/health"
+                sh 'docker rm -f $CONTAINER_NAME || true'
+                sh 'docker run -d --name $CONTAINER_NAME -p 5000:5000 -e DEBUG_METRICS=1 $IMAGE_NAME:latest'
+                sh 'sleep 5'
+                sh 'curl -f http://host.docker.internal:5000/health || curl -f http://localhost:5000/health'
             }
         }
     }
