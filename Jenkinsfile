@@ -45,7 +45,7 @@ pipeline {
                     mkdir -p zap_reports
                     docker volume create zap_wrk || true
                     docker rm -f zap-scanner || true
-                    docker run --name zap-scanner -v zap_wrk:/zap/wrk:rw ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://host.docker.internal:5000 -r zap_report.html || true
+                    docker run --name zap-scanner --user root -v zap_wrk:/zap/wrk:rw ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://host.docker.internal:5000 -r zap_report.html || true
                     docker cp zap-scanner:/zap/wrk/zap_report.html zap_reports/zap_report.html
                     docker rm -f zap-scanner || true
                 '''
